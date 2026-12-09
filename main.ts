@@ -30,6 +30,22 @@ if (length < 1 || length > 199) {
   process.exit(1);
 }
 
+// Exactly one sentence: a single sentence terminator, and it must be
+// the last character. No newlines and no leading/trailing whitespace,
+// so the file can never accidentally hold two sentences or stray text.
+const terminators = JOKE.match(/[.!?]/g) ?? [];
+if (
+  terminators.length !== 1 ||
+  !/[.!?]$/.test(JOKE) ||
+  JOKE !== JOKE.trim() ||
+  /\n/.test(JOKE)
+) {
+  process.stderr.write(
+    'office-joke-off: joke must be exactly one sentence with no extra whitespace\n',
+  );
+  process.exit(1);
+}
+
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'entry.txt'), JOKE, 'utf8');
 process.stdout.write(
